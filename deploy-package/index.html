@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>农场翻翻消</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="img/vag/cardback_spring.webp" type="image/webp">
+<link rel="preload" as="image" href="img/vag/crop_carrot.webp" type="image/webp">
+<link rel="preload" as="image" href="img/vag/crop_tomato.webp" type="image/webp">
+<link rel="preload" as="image" href="img/vag/crop_corn.webp" type="image/webp">
+<link rel="preload" as="image" href="img/vag/crop_strawberry.webp" type="image/webp">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 主页：沉浸农场场景 + 液态玻璃卡片 ===== -->
+  <div id="homeScreen" class="screen active">
+    <div class="home-deco">
+      <span class="hcloud" style="--x:8%;--y:5%;--s:30px;--d:0s">☁️</span>
+      <span class="hcloud" style="--x:70%;--y:3%;--s:36px;--d:3s">☁️</span>
+      <span class="hdeco" style="--x:44%;--y:8%;--s:22px;--d:0.5s">🌤️</span>
+      <span class="hdeco" style="--x:18%;--y:14%;--s:16px;--d:1s">🦋</span>
+      <span class="hdeco" style="--x:82%;--y:16%;--s:14px;--d:2s">🐦</span>
+      <!-- 底部作物装饰 -->
+      <span class="hdeco" style="--x:10%;--y:88%;--s:22px;--d:0.3s">🌻</span>
+      <span class="hdeco" style="--x:28%;--y:92%;--s:18px;--d:0.8s">🥕</span>
+      <span class="hdeco" style="--x:48%;--y:89%;--s:20px;--d:1.2s">🍅</span>
+      <span class="hdeco" style="--x:68%;--y:91%;--s:18px;--d:1.8s">🌽</span>
+      <span class="hdeco" style="--x:88%;--y:88%;--s:20px;--d:0.4s">🎃</span>
+    </div>
+    <div class="home-content">
+      <div class="home-logo">🌾</div>
+      <h1 class="home-title">农场翻翻消</h1>
+      <p class="home-sub">翻牌 · 消除 · 闯关</p>
+      <div class="home-resources lgd">
+        <div class="res-item"><span class="res-icon">⚡</span><span class="res-val" id="homeStamina">5/5</span><span class="res-timer" id="homeStaminaTimer"></span></div>
+        <div class="res-item"><span class="res-icon">🪙</span><span class="res-val" id="homeCoins">0</span></div>
+      </div>
+      <div class="glass-card home-card">
+        <div class="home-stats">
+          <div class="hs-item"><span class="hs-val" id="homeCleared">0</span><span class="hs-lbl">已通关</span></div>
+          <div class="hs-sep"></div>
+          <div class="hs-item"><span class="hs-val" id="homeStars">0</span><span class="hs-lbl">总星星</span></div>
+          <div class="hs-sep"></div>
+          <div class="hs-item"><span class="hs-val" id="homeItems">0</span><span class="hs-lbl">道具库存</span></div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="btnStart">🌱 开始游戏</button>
+        <button class="btn btn-ghost" id="btnLevels">📋 关卡列表</button>
+        <button class="btn btn-ghost" id="btnShop">🛒 商城</button>
+      </div>
+    </div>
+    <div class="home-bottom">
+      <button class="btn-icon lgd" id="btnMusic" title="音乐">🎵</button>
+      <button class="btn-icon lgd" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </div>
+
+  <!-- ===== 关卡页：蜿蜒地图式 ===== -->
+  <div id="levelScreen" class="screen">
+    <div class="level-bg"></div>
+    <div class="level-top">
+      <button class="btn-back" onclick="goHome()">← 返回</button>
+      <span class="level-top-title">关卡选择</span>
+      <div class="hdr-actions">
+        <span class="top-res"><span id="lvStamina">⚡5</span><span id="lvCoins">🪙0</span></span>
+        <button class="btn-icon sm" id="btnShopLv" title="商城">🛒</button>
+        <button class="btn-icon sm" id="btnMusicLv">🎵</button>
+        <button class="btn-icon sm" onclick="openSettings()">⚙️</button>
+      </div>
+    </div>
+    <div class="level-progress">
+      <span class="lp-label">进度</span>
+      <div class="lp-bar"><div class="lp-fill" id="lpFill"></div></div>
+      <span class="lp-count" id="lpCount">0/30</span>
+    </div>
+    <div class="level-map" id="levelMap"></div>
+    <div class="level-bottom">
+      <button class="btn btn-challenge btn-lg" id="btnChallenge">🌱 挑战</button>
+    </div>
+  </div>
+
+  <!-- ===== 游戏界面：液态玻璃 ===== -->
+  <div id="gameScreen" class="screen">
+    <div class="game-bg" id="gameBg" aria-hidden="true">
+      <div class="skin-sky"></div>
+      <div class="skin-mid"></div>
+      <div class="skin-ground"></div>
+      <div class="skin-fx" id="skinFx"></div>
+    </div>
+    <!-- 顶部固定信息栏 -->
+    <div class="game-top-bar">
+      <div class="top-row">
+        <span class="level-badge" id="levelBadge">第 1 关</span>
+        <div class="top-actions-row">
+          <button class="btn-icon sm" id="btnShopGame" title="商城">🛒</button>
+          <button class="btn-icon sm" id="btnMusicGame">🎵</button>
+          <button class="btn-icon sm" id="btnSettingsInGame">⚙️</button>
+          <button class="btn-top-action" id="btnRestart" title="重新开始">🔄</button>
+          <button class="btn-top-action" id="btnHome" title="回到主页">🏠</button>
+          <button class="btn-hint-top" id="btnHint">💡<span id="hintCount">5</span></button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-capsule lgd"><span class="sc-label">关卡</span><span class="sc-value" id="vLevel">1</span></div>
+        <div class="stat-capsule lgd"><span class="sc-label">步数</span><span class="sc-value" id="vMoves">20</span></div>
+        <div class="stat-capsule lgd"><span class="sc-label">剩余</span><span class="sc-value" id="vRemain">36</span></div>
+      </div>
+      <!-- 关卡目标 -->
+      <div class="objective-hud lgd" id="objectiveHud">
+        <span class="obj-name" id="objName">目标</span>
+        <span class="obj-progress" id="objProgress">0/0</span>
+      </div>
+    </div>
+    <!-- 棋盘（垂直居中） -->
+    <div class="board-area">
+      <div class="board lgd" id="board"></div>
+      <div class="preview-hud" id="previewHud">
+        <div class="preview-ring">
+          <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(99,102,241,.15)" stroke-width="3"/><circle id="previewArc" cx="22" cy="22" r="20" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="0" transform="rotate(-90 22 22)"/></svg>
+          <span class="preview-num" id="previewNum">5</span>
+        </div>
+        <span class="preview-label">记忆翻牌中</span>
+      </div>
+    </div>
+    <!-- 选择提示 -->
+    <div class="flip-indicator">
+      <span class="fi-text">选 3 张相同卡牌</span>
+      <span class="fi-dots"><i class="fi-dot" id="fd0"></i><i class="fi-dot" id="fd1"></i><i class="fi-dot" id="fd2"></i></span>
+    </div>
+    <!-- 底部道具栏 -->
+    <div class="game-bottom-bar">
+      <div class="item-dock-header">
+        <span class="item-dock-title">🎒 我的道具</span>
+        <button class="btn-item-shop" id="btnItemShop" type="button">🛒 购买道具</button>
+      </div>
+      <div class="item-row">
+        <div class="item-list lgd" id="itemList"></div>
+        <div class="item-empty" id="itemEmpty">暂无道具，前往商城购买</div>
+      </div>
+    </div>
+    <!-- 护盾指示 -->
+    <div class="shield-hud" id="shieldHud">🛡️ 护盾生效中</div>
+  </div>
+
+  <!-- ===== 过关弹窗 ===== -->
+  <div class="modal" id="winModal">
+    <div class="modal-card">
+      <div class="mc-emoji">🎉</div>
+      <h2 class="mc-title">关卡通过！</h2>
+      <div class="mc-stars" id="mcStars">⭐⭐⭐</div>
+      <div class="mc-stats">
+        <div><strong id="mcScore">0</strong><span>得分</span></div>
+        <div><strong id="mcMoves">0</strong><span>剩余步数</span></div>
+        <div><strong id="mcCoins">+0</strong><span>金币奖励</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg" id="btnNext">下一关 →</button>
+      <button class="btn btn-ghost" onclick="goHome()">返回首页</button>
+    </div>
+  </div>
+
+  <!-- ===== 失败弹窗 ===== -->
+  <div class="modal" id="loseModal">
+    <div class="modal-card">
+      <div class="mc-emoji">🌙</div>
+      <h2 class="mc-title">步数用完了</h2>
+      <p class="mc-sub" id="loseSub">还有 <span id="loseRemain">0</span> 张卡牌未消除</p>
+      <button class="btn btn-primary btn-lg" id="btnRetry">🔄 重新挑战</button>
+      <button class="btn btn-ghost" onclick="goHome()">返回首页</button>
+    </div>
+  </div>
+
+  <!-- ===== 商城弹窗 ===== -->
+  <div class="modal" id="shopModal">
+    <div class="modal-card shop-card">
+      <h2 class="mc-title">🛒 农场商城</h2>
+      <div class="shop-balance">🪙 金币：<strong id="shopCoins">0</strong>　⚡ 体力：<strong id="shopStamina">0</strong>/<span id="shopStaminaMax">5</span></div>
+      <div class="shop-list" id="shopList"></div>
+      <button class="btn btn-ghost" onclick="closeShop()">关闭</button>
+    </div>
+  </div>
+
+  <!-- ===== 体力不足弹窗 ===== -->
+  <div class="modal" id="noStaminaModal">
+    <div class="modal-card">
+      <div class="mc-emoji">⚡</div>
+      <h2 class="mc-title">体力不足</h2>
+      <p class="mc-sub" id="noStaminaSub">体力已用完，请等待恢复或前往商城购买</p>
+      <p class="mc-sub stamina-regen-info" id="staminaRegenInfo"></p>
+      <button class="btn btn-primary btn-lg" id="btnGoShop">🛒 前往商城</button>
+      <button class="btn btn-ghost" onclick="closeNoStamina()">稍后再说</button>
+    </div>
+  </div>
+
+  <!-- ===== 设置弹窗 ===== -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <h2 class="mc-title">⚙️ 设置</h2>
+      <div class="setting-row">
+        <span>🎵 背景音乐</span>
+        <label class="toggle"><input type="checkbox" id="setMusic" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span>🔊 音效</span>
+        <label class="toggle"><input type="checkbox" id="setSfx" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row setting-row-exp">
+        <div class="setting-exp-text">
+          <span>🧪 体验模式</span>
+          <small id="experienceTip">开启后可自由选择任意关卡（不消耗体力）</small>
+        </div>
+        <label class="toggle"><input type="checkbox" id="setExperience"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="skin-picker-block">
+        <div class="skin-picker-title">🎨 局内皮肤</div>
+        <div class="skin-picker-grid" id="skinPicker"></div>
+        <small class="skin-picker-tip" id="skinPickerTip">默认：春 · 苗圃</small>
+      </div>
+      <button class="btn btn-primary" onclick="closeSettings()">确定</button>
+    </div>
+  </div>
+
+
+
+  <!-- ===== 猜牌弹窗 ===== -->
+  <div class="guess-overlay" id="guessModal">
+    <div class="guess-content">
+      <div class="guess-title">🌈 猜一猜！</div>
+      <div class="guess-subtitle">这张彩虹卡是什么作物？</div>
+      <div class="guess-grid" id="guessGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== 教学弹窗（全屏） ===== -->
+  <div class="tutorial-overlay" id="tutorialModal">
+    <div class="tutorial-content">
+      <div class="tutorial-icon" id="tutIcon">👻</div>
+      <div class="tutorial-name" id="tutName">新卡牌</div>
+      <div class="tutorial-desc" id="tutDesc">效果说明</div>
+      <div class="tutorial-count" id="tutCount">新卡牌 1/1</div>
+      <button class="tutorial-btn" id="tutBtn">我知道了</button>
+    </div>
+  </div>
+
+</div>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
